@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""扫描 resources/ 生成前端相册数据与缩略图
+"""扫描媒体根目录生成前端相册数据与缩略图
 
 输出：
   .workbuddy/private/data.json    明文清单（站点目录之外，禁止上传）
@@ -22,7 +22,10 @@ FFMPEG = (shutil.which("ffmpeg")
 
 # 仓库根目录 = 本文件所在目录（.workbuddy/）的上一级；不用写死绝对路径，clone 到哪都能跑
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(ROOT, "resources")
+# 媒体根目录 2026-12 从仓库内 resources/ 迁到仓库外；可用 XTT_MEDIA_ROOT 覆盖。
+# 默认取 ~/Downloads/DCIM/小天天/相册（~ 避免写死用户名，换机器也能跑）。
+RES = os.path.normpath(os.environ.get("XTT_MEDIA_ROOT")
+                       or os.path.expanduser("~/Downloads/DCIM/小天天/相册"))
 OUT = os.path.join(ROOT, "gallery")
 THUMBS = os.path.join(OUT, "thumbs")
 PRIVATE = os.path.join(ROOT, ".workbuddy", "private", "data.json")
@@ -201,7 +204,7 @@ def main():
     print(f"清单：{len(items)} 项 / {len(albums)} 个相册 -> .workbuddy/private/data.json")
     print("  有日期:", sum(1 for i in items if i["d"]), "｜无日期:", sum(1 for i in items if not i["d"]))
 
-    # 只识别 resources/<相册名>/<文件> 这一层，其余位置会被静默忽略，这里给出提醒
+    # 只识别 媒体根目录/<相册名>/<文件> 这一层，其余位置会被静默忽略，这里给出提醒
     stray = [f for f in os.listdir(RES)
              if os.path.isfile(os.path.join(RES, f)) and not f.startswith(".")]
     nested = []
@@ -214,11 +217,11 @@ def main():
                 if not f.startswith("."):
                     nested.append(os.path.relpath(os.path.join(root, f), RES))
     if stray:
-        print(f"\n⚠️ resources 根目录有 {len(stray)} 个文件不在相册子目录里，已被忽略：{stray[:5]}")
-        print("   请把它们放进 resources/<相册名>/ 下再重建")
+        print(f"\n⚠️ 媒体根目录有 {len(stray)} 个文件不在相册子目录里，已被忽略：{stray[:5]}")
+        print("   请把它们放进 媒体根目录/<相册名>/ 下再重建")
     if nested:
         print(f"\n⚠️ 有 {len(nested)} 个文件位于二级及更深目录，已被忽略：{nested[:5]}")
-        print("   相册只取 resources 下一层目录，请把文件上移一层")
+        print("   相册只取媒体根目录下的一层目录，请把文件上移一层")
     # 缩略图路径已在上面算好；这里只提示缺多少张
     if jobs:
         print(f"缩略图：待生成 {len(jobs)} 张")

@@ -237,10 +237,13 @@ _ORIG = None
 
 def orig_index():
     """缩略图相对路径 → 原图绝对路径。缩略图长边只有 480，放大到 1080 会糊，
-    海报这种大尺寸输出直接用 resources 里的原图重绘。"""
+    海报这种大尺寸输出直接用媒体根目录里的原图重绘。"""
     global _ORIG
     if _ORIG is None:
         _ORIG = {}
+        # 媒体根目录 2026-12 已从仓库内迁到仓库外，与 build_gallery.py 保持一致
+        media = os.path.normpath(os.environ.get('XTT_MEDIA_ROOT')
+                                 or os.path.expanduser('~/Downloads/DCIM/小天天/相册'))
         try:
             with open(DATA, encoding='utf-8') as f:
                 items = json.load(f)['items']
@@ -250,11 +253,9 @@ def orig_index():
             rel, p = it.get('th'), it.get('p')
             if not rel or not p or rel in _ORIG:
                 continue
-            for base in ('resources', 'resources2'):
-                cand = os.path.join(ROOT, base, p)
-                if os.path.exists(cand):
-                    _ORIG[rel] = cand
-                    break
+            cand = os.path.join(media, p)
+            if os.path.exists(cand):
+                _ORIG[rel] = cand
     return _ORIG
 
 

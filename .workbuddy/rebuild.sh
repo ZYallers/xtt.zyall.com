@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 一键重建相册站点：扫描 resources → 生成缺的缩略图 → 加密清单
+# 一键重建相册站点：扫描媒体根目录 → 生成缺的缩略图 → 加密清单
+# 媒体根目录默认 ~/Downloads/DCIM/小天天/相册，可用 XTT_MEDIA_ROOT 覆盖
 #
 #   .workbuddy/rebuild.sh              # 日常：只新增/删除了资源
 #   .workbuddy/rebuild.sh --no-thumbs  # 跳过缩略图（只更新清单，很快）
